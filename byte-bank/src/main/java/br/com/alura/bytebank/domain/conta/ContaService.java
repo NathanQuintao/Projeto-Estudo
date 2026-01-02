@@ -1,33 +1,38 @@
 package br.com.alura.bytebank.domain.conta;
 
+import br.com.alura.bytebank.ConnectionFactory;
 import br.com.alura.bytebank.domain.RegraDeNegocioException;
-import br.com.alura.bytebank.domain.cliente.Cliente;
 
 import java.math.BigDecimal;
-import java.util.HashSet;
+import java.sql.Connection;
 import java.util.Set;
 
 public class ContaService {
 
-    private Set<Conta> contas = new HashSet<>();
+    private ConnectionFactory connection;
+
+    public ContaService() {
+        this.connection = new ConnectionFactory();
+    }
+
+    // --- AQUI ESTÁ A ALTERAÇÃO DO CURSO (USANDO O DAO) ---
+    public void abrir(DadosAberturaConta dadosDaConta) {
+        Connection conn = connection.recuperarConexao();
+        // Chama o DAO apenas para salvar no banco
+        new ContaDAO(conn).salvar(dadosDaConta);
+    }
+
+    // --- MÉTODOS ANTIGOS (Mantive eles aqui para não quebrar o código por enquanto) ---
+    // Nota: Eles ainda não estão buscando do banco, pois no curso o instrutor altera isso depois.
 
     public Set<Conta> listarContasAbertas() {
-        return contas;
+        // Por enquanto retorna null ou vazio até você implementar o DAO.listar()
+        return null;
     }
 
     public BigDecimal consultarSaldo(Integer numeroDaConta) {
         var conta = buscarContaPorNumero(numeroDaConta);
         return conta.getSaldo();
-    }
-
-    public void abrir(DadosAberturaConta dadosDaConta) {
-        var cliente = new Cliente(dadosDaConta.dadosCliente());
-        var conta = new Conta(dadosDaConta.numero(), cliente);
-        if (contas.contains(conta)) {
-            throw new RegraDeNegocioException("Já existe outra conta aberta com o mesmo número!");
-        }
-
-        contas.add(conta);
     }
 
     public void realizarSaque(Integer numeroDaConta, BigDecimal valor) {
@@ -57,15 +62,13 @@ public class ContaService {
         if (conta.possuiSaldo()) {
             throw new RegraDeNegocioException("Conta não pode ser encerrada pois ainda possui saldo!");
         }
-
-        contas.remove(conta);
+        // A lógica de remover da lista foi tirada temporariamente até implementar o delete no DAO
     }
 
     private Conta buscarContaPorNumero(Integer numero) {
-        return contas
-                .stream()
-                .filter(c -> c.getNumero() == numero)
-                .findFirst()
-                .orElseThrow(() -> new RegraDeNegocioException("Não existe conta cadastrada com esse número!"));
+        // Esse método vai precisar do DAO.buscarPorNumero() em breve.
+        // Se você rodar 'Sacar' agora, vai dar erro porque não tem mais lista em memória.
+        // O foco agora é testar apenas o 'ABRIR'.
+        return null;
     }
 }
