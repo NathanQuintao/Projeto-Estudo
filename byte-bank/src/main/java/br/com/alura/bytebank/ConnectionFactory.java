@@ -1,9 +1,6 @@
 package br.com.alura.bytebank;
 
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.SQLException;
-import java.sql.Statement;
+import java.sql.*;
 
 public class ConnectionFactory {
 
@@ -37,4 +34,5 @@ public class ConnectionFactory {
             throw new RuntimeException(e);
         }
     }
+
 }

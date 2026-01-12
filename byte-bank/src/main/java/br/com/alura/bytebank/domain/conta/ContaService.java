@@ -15,19 +15,15 @@ public class ContaService {
         this.connection = new ConnectionFactory();
     }
 
-    // --- AQUI ESTÁ A ALTERAÇÃO DO CURSO (USANDO O DAO) ---
     public void abrir(DadosAberturaConta dadosDaConta) {
         Connection conn = connection.recuperarConexao();
-        // Chama o DAO apenas para salvar no banco
         new ContaDAO(conn).salvar(dadosDaConta);
     }
 
-    // --- MÉTODOS ANTIGOS (Mantive eles aqui para não quebrar o código por enquanto) ---
-    // Nota: Eles ainda não estão buscando do banco, pois no curso o instrutor altera isso depois.
-
     public Set<Conta> listarContasAbertas() {
-        // Por enquanto retorna null ou vazio até você implementar o DAO.listar()
-        return null;
+        Connection conn = connection.recuperarConexao();
+        // AQUI ELE CHAMA O MÉTODO QUE CRIAMOS NO PASSO 1
+        return new ContaDAO(conn).listar();
     }
 
     public BigDecimal consultarSaldo(Integer numeroDaConta) {
@@ -62,13 +58,12 @@ public class ContaService {
         if (conta.possuiSaldo()) {
             throw new RegraDeNegocioException("Conta não pode ser encerrada pois ainda possui saldo!");
         }
-        // A lógica de remover da lista foi tirada temporariamente até implementar o delete no DAO
+        // Exclusão será implementada depois no DAO
     }
 
     private Conta buscarContaPorNumero(Integer numero) {
-        // Esse método vai precisar do DAO.buscarPorNumero() em breve.
-        // Se você rodar 'Sacar' agora, vai dar erro porque não tem mais lista em memória.
-        // O foco agora é testar apenas o 'ABRIR'.
-        return null;
+        return null; // Será implementado no DAO em breve
     }
+
+    // O método listar() gigante que estava aqui foi REMOVIDO pois foi para o DAO
 }
